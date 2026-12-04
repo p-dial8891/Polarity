@@ -5,7 +5,6 @@ use crate::tui::app::Keys::{self, *};
 use futures::{StreamExt, FutureExt, select};
 use tokio::{time};
 use std::time::Duration;
-use std::convert::Infallible;
 use std::io::ErrorKind::InvalidInput;
 
 pub struct InputConfig {
@@ -14,14 +13,11 @@ pub struct InputConfig {
 }
 
 impl InputConfig {
-	
 	pub fn init(pin : u8, c : KeyCode) -> InputConfig {
-		
 		InputConfig {
 			pin : pin,
 			ch : c,
 		}
-
 	}
 	
 	fn read(&mut self, e : &mut Option<Event>) -> bool {
@@ -65,11 +61,8 @@ pub struct InputInitialised {
 
 #[cfg(feature = "enable-rppal")]
 impl InputInitialised {
-	
-	fn read(&mut self, e : &mut Option<Event>) -> Level {
-		
+	fn read(&mut self, e : &mut Option<Event>) -> Level {		
 		match self.pin.read() {
-			
 			Level::Low => Level::Low,
 			Level::High => {
 				match e {
@@ -91,17 +84,13 @@ impl InputInitialised {
 
 #[cfg(feature = "enable-rppal")]
 pub struct Input {
-	
 	pub keys : [InputInitialised; 7],
 	pub ev : Option<Event>
-	
 }
 
 #[cfg(feature = "enable-rppal")]
 impl Input {
-	
-	pub fn init( k : [InputConfig;7] ) -> Input {
-		
+	pub fn init( k : [InputConfig;7] ) -> Input {		
 		Input {
 			keys : {
 				let gpio = Gpio::new().unwrap();
@@ -132,37 +121,29 @@ impl Input {
 	}
 	
     pub fn set_event(&mut self, c : Event ) {
-		
 		self.ev = Some(c);
-		
 	}
 	
 	pub fn read(&mut self, k : Keys) -> bool {
-		
 		match self.keys[k as usize].read(&mut self.ev) {
 			
 			Level::Low => false,
 			Level::High => true
 		}
-	
 	}
 
 }
 
 #[cfg(not(feature = "enable-rppal"))]
 pub struct Input {
-	
 	pub keys : [InputConfig; 7],
 	pub ev : Option<Event>,
 	pub reader : EventStream,
-
 }
 
 #[cfg(not(feature = "enable-rppal"))]
 impl Input {
-	
 	pub fn init( k : [InputConfig;7] ) -> Input {
-		
 		Input {
 			keys : k,
 			ev : None,
@@ -171,18 +152,14 @@ impl Input {
 	}
 	
     pub fn set_event(&mut self, c : Event ) {
-		
 		self.ev = Some(c);
-		
 	}
 	
 	pub fn read(&mut self, k : Keys) -> bool {
-		
 		self.keys[k as usize].read(&mut self.ev)
 	}
 
 	pub fn peek(&self, k : Keys) -> bool {
-		
 		self.keys[k as usize].peek(&self.ev)
 	}
 
@@ -230,4 +207,3 @@ impl Input {
 		Ok(used)
 	}
 }
-

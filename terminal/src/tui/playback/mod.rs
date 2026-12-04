@@ -145,15 +145,12 @@ impl IntoComp<Model2, View2, Controller2> for Output2 {
 
 #[derive(Clone)]
 pub enum ControllerCommand {
-	
 	Noop,
 	Init,
-	
 }
 
 #[derive(Clone)]
 pub enum ModelCommand {
-	
 	Noop,
 	Init,
     SelectPrevious,
@@ -163,7 +160,6 @@ pub enum ModelCommand {
 
 #[derive(Clone)]
 pub enum ViewCommand {
-	
 	Noop,
     Init,
 	Skip,

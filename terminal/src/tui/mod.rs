@@ -90,7 +90,6 @@ where
 }
 
 trait Render<S> {
-	
 	fn renderer(state : & mut S) -> 
 	    impl FnOnce(&mut Frame, Rect) -> ();
 
@@ -100,9 +99,7 @@ trait Render<S> {
 }
 
 trait SwapStore {
-
     fn swap_selection(&mut self, other : &mut Arc<ComponentStore>);
-
 }
 
 trait ExecutorForLayout1<S, T1, T2, M1, M2, V1, V2, C1, C2> 
@@ -116,7 +113,6 @@ trait ExecutorForLayout1<S, T1, T2, M1, M2, V1, V2, C1, C2>
         V1 : Compute<State=S, Output=T1>,
         V2 : Compute<State=S, Output=T2>,
 {
-
     fn get_title(&self) -> &'static str {
         "Main"
     }
@@ -168,7 +164,6 @@ trait ExecutorForLayout1<S, T1, T2, M1, M2, V1, V2, C1, C2>
             r(frame, bottom);
 		}).unwrap();
     }
-
 }
 
 
@@ -184,7 +179,6 @@ trait Executor2ForLayout1<S, T1, T2, M1, M2, V1, V2, C1, C2>
         V2 : Compute<State=S, Output=T2>,
         S  : SwapStore
 {
-
     fn get_title(&self) -> &'static str {
         "Main"
     }
@@ -243,7 +237,6 @@ trait Executor2ForLayout1<S, T1, T2, M1, M2, V1, V2, C1, C2>
         state.swap_selection(self.get_local_store());
 
     }
-
 }
 
 
@@ -258,7 +251,6 @@ trait ExecutorForLayout2<S, T1, T2, M1, M2, V1, V2, C1, C2>
         V1 : Compute<State=S, Output=T1>,
         V2 : Compute<State=S, Output=T2>,
 {
-
     fn get_title(&self) -> &'static str {
         "Home"
     }
@@ -305,7 +297,6 @@ trait ExecutorForLayout2<S, T1, T2, M1, M2, V1, V2, C1, C2>
             r(frame, bottom);
 		}).unwrap();
     }
-
 }
 
 
@@ -316,7 +307,6 @@ trait ExecutorForBackground<S, T, M, V, C>
         M : Compute<State=S, Output=T>,
         V : Compute<State=S, Output=T>,
 {
-
     fn get_controller(&self) -> T;
 
     fn set_controller(&mut self, controller : T);
@@ -337,11 +327,9 @@ trait ExecutorForBackground<S, T, M, V, C>
         self.set_controller(c);
 
     }
-
 }
 
 struct Execute<S : Components> {
-	
 	screen_names : Vec<String>,
 	current_output : Option<S::Output>,
 	current_screen : S,
@@ -350,7 +338,6 @@ struct Execute<S : Components> {
 struct App_List(Vec<String>);
 
 impl App_List {
-	
     pub fn register(& mut self, name : &str ) -> String {
 	    let temp = String::from(name);
 		self.0.push(temp.clone());
