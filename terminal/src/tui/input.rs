@@ -7,6 +7,7 @@ use tokio::{time};
 use std::time::Duration;
 use std::convert::Infallible;
 use std::io::ErrorKind::InvalidInput;
+use std::cmp;
 
 pub struct InputConfig {
 	pin : u8,
@@ -137,7 +138,6 @@ impl Input {
 pub struct Input {
 	pub keys : [InputConfig; 7],
 	pub ev : Option<Event>,
-	pub reader : EventStream,
 }
 
 #[cfg(not(feature = "enable-rppal"))]
@@ -146,7 +146,6 @@ impl Input {
 		Input {
 			keys : k,
 			ev : None,
-			reader : EventStream::new()
 		}
 	}
 	
@@ -160,6 +159,22 @@ impl Input {
 
 	pub fn peek(&self, k : Keys) -> bool {
 		self.keys[k as usize].peek(&self.ev)
+	}
+}
+
+#[cfg(not(feature = "enable-rppal"))]
+pub struct TextEditor<'a> {
+	input : &'a mut Input,
+	reader : EventStream
+}
+
+#[cfg(not(feature = "enable-rppal"))]
+impl<'a> TextEditor<'a> {
+	pub fn new(input : &'a mut Input) -> Self {
+		TextEditor {
+			input : input,
+			reader : EventStream::new()
+		}
 	}
 
 	pub async fn read_edit(&mut self, buf: &mut [u8]) -> Result<i16, std::io::ErrorKind> {
@@ -177,18 +192,18 @@ impl Input {
 								KeyCode::Tab | KeyCode::Esc | KeyCode::Up |
 								KeyCode::Down | KeyCode::Left | KeyCode::Right |
 								KeyCode::Enter => {
-									self.set_event(Event::Key(k));
+									self.input.set_event(Event::Key(k));
 									break;
 								}
 								KeyCode::Char(c) => {
-									self.set_event(Event::Key(k));
+									self.input.set_event(Event::Key(k));
 									buf[<i16 as TryInto<usize>>::try_into(used).unwrap()] = c as u8;
-									used = cmp::min(used + 1, buf.size());
+									used += 1;
 									break;
 								}
 								KeyCode::Backspace => {
-									self.set_event(Event::Key(k));
-									used = cmp::max(used - 1, 0);
+									self.input.set_event(Event::Key(k));
+									used -= 1;
 									break;
 								}
 								_ => { return Err(InvalidInput.into()) } 

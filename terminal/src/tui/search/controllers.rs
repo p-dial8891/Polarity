@@ -2,7 +2,7 @@ use crate::tui::search::{models::{Model1, Model2}, ModelCommand, ControllerComma
 use crate::tui::{Components, Compute, Render};
 use ratatui::{Frame};
 use crate::tui::output::Terminal as DefaultTerminal;
-use crate::tui::input::Input;
+use crate::tui::input::{Input, TextEditor};
 use crate::polaris::{self, polarisHandle};
 use crate::tui::search::{State, Output1, Output2};
 use crate::tui::app::Keys::{*};
@@ -15,7 +15,7 @@ use crate::options;
 use std::collections::VecDeque;
 
 use service::{PlayerClient};
-use std::{time::Duration, time::Instant};
+use std::{time::Duration, time::Instant, cmp};
 use tarpc::{client, context, tokio_serde::formats::Json};
 use tokio::io::AsyncReadExt;
 use tokio::{task, net::TcpListener, time::sleep};
@@ -177,21 +177,12 @@ impl Compute for Controller1 {
 
 		select!{
 			_ = async {
-				state_data.edit_len +=	input
+				state_data.edit_len +=	TextEditor::new(input)
 					.read_edit(&mut state_data.buffer[
 						<i16 as TryInto<usize>>::try_into(state_data.edit_len).unwrap()..])
 					.await
 					.unwrap();
-				state_data.edit_len = if state_data.edit_len < 0 { 
-					0 
-				} else { 
-					state_data.edit_len 
-				};
-				state_data.edit_len = if state_data.edit_len > 128 { 
-					128 
-				} else { 
-					state_data.edit_len 
-				};
+				state_data.edit_len = cmp::min(128, cmp::max(0,state_data.edit_len));
 			}.fuse() => {
 				state_data.ascii_buf = 
 					state_data.buffer[..<i16 as TryInto<usize>>::try_into(state_data.edit_len).unwrap()]
