@@ -3,7 +3,8 @@
 use tls_rustls_0_23 as rustls;
 
 use std::{error::Error as StdError, sync::Arc};
-use std::{fs, io::Read};
+use std::{fs, io::Read, io::Write};
+use std::fs::File;
 
 use reqwest::Client;
 use reqwest::Url;
@@ -69,23 +70,36 @@ pub async fn getBody() -> Result<serde_json::Value, ()> {
     .expect("Invalid URL");
 
     // Send request with Bearer token
-    let mut response = client
+    let mut response_wrapped = client
         .get(url)
         .bearer_auth(options::getToken()) // your token variable here
         .send()
-        .await
-        .expect("HTTP request failed");
+        .await;
 
+    match response_wrapped {
+        Ok(response) => {
+            // Read the body
+            let body = response
+                .json::<serde_json::Value>()
+                .await
+                .expect("Error downloading.");
+            // println!("Downloaded track list of {} bytes", body.len());
+            std::fs::create_dir_all("tracklist").unwrap();
+            let mut file = File::create("tracklist/tracks.json").unwrap();
+            println!("Writing track list to file.");
+            serde_json::to_writer(file,&body).unwrap();
+            Ok::<_, _>(body)
+        }
+        Err(_) => {
+            println!("Reading track list from file.");
+            let mut file = File::open("tracklist/tracks.json").unwrap();
+            let body = serde_json::from_reader(file).unwrap();
+            Ok::<_,_>(body)
+        }
+    }
     // Read the body
     //println!("Status: {}", response.status());
 
-    // Read the body
-    let body = response
-        .json::<serde_json::Value>()
-        .await
-        .expect("Error downloading.");
-    //println!("Downloaded: {}", body.len());
-    Ok::<_, _>(body)
 }
 
 pub async fn getData(
