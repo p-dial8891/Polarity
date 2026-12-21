@@ -57,6 +57,8 @@ impl Home {
 				playlist: VecDeque::new(), 
 				polaris_data: Vec::new(),
 				list: Vec::new(), 
+                disk_list: Vec::new(),
+                disk_list_state: ListState::default().with_selected(Some(0)),
 				toggle: false,
 				tx: tx.clone(),
 				tx_refresh: tx_refresh.clone(),

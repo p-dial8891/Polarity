@@ -28,6 +28,7 @@ use std::sync::mpsc::{Sender, Receiver};
 use ratatui::widgets::{ListState};
 use std::collections::VecDeque;
 use tokio::task;
+use std::path::Path;
 
 #[derive(Clone)]
 pub struct Model1 {
@@ -54,6 +55,8 @@ pub struct ComponentState {
     pub playlist: VecDeque<usize>,
 	pub polaris_data : Vec<(String,String)>,
 	pub list: Vec<String>,
+	pub disk_list: Vec<bool>,
+	pub disk_list_state: ListState,
 	pub toggle: bool,
 	pub tx : Sender<Option<task::JoinHandle<()>>>,
 	pub tx_refresh: Sender<()>,
@@ -71,6 +74,17 @@ async fn getNextTrack(list: &Vec<(String,String)>, s: &VecDeque<usize>) -> Strin
     //let mut list_polaris = polaris::getIterator(h).await;
     let index = s.get(0).unwrap();
     list.iter().nth(*index).unwrap().1.clone()
+}
+
+fn get_disk_list(list: &Vec<(String,String)>) -> Vec<bool> {
+	let mut output = Vec::<bool>::new();
+	for (_, path) in list {
+		let mut current_path = String::from("music/");
+		current_path.extend([path.as_str()]);
+		let final_path = Path::new(&current_path);
+		output.push(final_path.exists());
+	}
+	output
 }
 
 impl Compute for Model1 {
@@ -92,11 +106,11 @@ impl Compute for Model1 {
 			    state_data.polaris_data = polaris::getIterator(self.data.clone())
 					.await
 					.collect::<Vec<(String,String)>>();
-				
 			    state_data.list = polaris::getIterator(self.data.clone())
 					.await
 					.map(|x| x.0)
 					.collect::<Vec<String>>();
+				state_data.disk_list = get_disk_list(&state_data.polaris_data);
 
                 eprintln!("<Model> : intialised.");
 			    return Self::Output::View(View1 {
@@ -118,6 +132,7 @@ impl Compute for Model1 {
 					None => 0,
 				};
 				state_data.selection.select(Some(i));
+				state_data.disk_list_state.select(Some(i));
                 eprintln!("<Model> : next track selected.");
 			    return Self::Output::View(View1 {
                         data : self.data,
@@ -139,6 +154,7 @@ impl Compute for Model1 {
 					None => 0,
 				};
 				state_data.selection.select(Some(i));
+				state_data.disk_list_state.select(Some(i));
                 eprintln!("<Model> : next track selected.");
 			    return Self::Output::View(View1 {
                         data : self.data,
@@ -160,6 +176,7 @@ impl Compute for Model1 {
 					None => 0,
 				};
 				state_data.selection.select(Some(i));
+				state_data.disk_list_state.select(Some(i));
                 eprintln!("<Model> : previous track selected.");
 			    return Self::Output::View(View1 {
                         data : self.data,
@@ -180,6 +197,7 @@ impl Compute for Model1 {
 					None => 0,
 				};
 				state_data.selection.select(Some(i));
+				state_data.disk_list_state.select(Some(i));
                 eprintln!("<Model> : previous track selected.");
 			    return Self::Output::View(View1 {
                         data : self.data,

@@ -47,14 +47,6 @@ impl Compute for Controller {
 		
  		if input.read(REQ_KEY) == false {
 			eprintln!("<Controller> : Quit key pressed.");
-			#[cfg(target_os="linux")]
-            let _ = Command::new("sudo")
-                .arg("shutdown")
-                .arg("-h")
-                .arg("0")
-                .output()
-                .expect("Unable to shutdown.");
-			#[cfg(target_os="android")]
 			exit(0);
 			return Output::Model(Model { cmd : ModelCommand::Noop	});
 		}

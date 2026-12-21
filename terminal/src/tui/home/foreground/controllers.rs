@@ -93,6 +93,24 @@ pub fn render_bottom(
     frame.render_widget(text, area);
 }
 
+pub fn render_disk_list(
+    frame: &mut Frame, 
+	area: Rect,
+	disk_list: &Vec<bool>,
+	disk_list_state: &mut ListState
+) {
+    let list =
+        List::new(disk_list.into_iter().map(|x| {
+			if *x == true {
+				ListItem::new("\n  \u{2713}  ")
+			} else {
+				ListItem::new("\n\n")
+			}
+ 		} ))
+		.scroll_padding(2)
+        .highlight_style(Modifier::UNDERLINED);
+    frame.render_stateful_widget(list, area, disk_list_state);
+}
 
 async fn sendRequestToPlayer(path: String) {
     //init_tracing("Polarity example.");
@@ -128,10 +146,15 @@ impl Render<State> for Controller1 {
 
     fn renderer(state : &mut State) -> 
 	    impl FnOnce(&mut Frame, Rect) -> () {
-
-        |f,r| { render_list( f, r, &mut state.selection, 
-		                        &state.list, &state.playlist ); }
-		
+        |f,r| {
+			use Constraint::{Fill, Length};
+			let horizontal = Layout::horizontal([Fill(1), Length(5)]);
+			let [left, right] = horizontal.areas(r);
+			render_disk_list(f, right, &state.disk_list, 
+				&mut state.disk_list_state);
+			render_list(f, left, &mut state.selection, 
+				&state.list, &state.playlist); 
+		}
     }
 
 	fn redraw(&self) -> bool {
