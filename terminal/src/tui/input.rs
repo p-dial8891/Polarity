@@ -122,7 +122,7 @@ impl Input {
 	}
 	
     pub fn set_event(&mut self, c : Event ) {
-		self.ev = Some(c);
+		self.ev = Some(c);	
 	}
 	
 	pub fn read(&mut self, k : Keys) -> bool {
@@ -142,7 +142,9 @@ pub struct Input {
 
 #[cfg(not(feature = "enable-rppal"))]
 impl Input {
-	pub fn init(k : [InputConfig;7]) -> Input {
+	
+	pub fn init( k : [InputConfig;7] ) -> Input {
+		
 		Input {
 			keys : k,
 			ev : None,
@@ -150,7 +152,7 @@ impl Input {
 		}
 	}
 	
-    pub fn set_event(&mut self, c : Event) {
+    pub fn set_event(&mut self, c : Event ) {
 		self.ev = Some(c);
 	}
 	
@@ -183,12 +185,12 @@ impl Input {
 								KeyCode::Char(c) => {
 									self.set_event(Event::Key(k));
 									buf[<i16 as TryInto<usize>>::try_into(used).unwrap()] = c as u8;
-									used = cmp::min(used + 1, buf.size());
+									used += 1;
 									break;
 								}
 								KeyCode::Backspace => {
 									self.set_event(Event::Key(k));
-									used = cmp::max(used - 1, 0);
+									used -= 1;
 									break;
 								}
 								_ => { return Err(InvalidInput.into()) } 
@@ -206,3 +208,4 @@ impl Input {
 		Ok(used)
 	}
 }
+
