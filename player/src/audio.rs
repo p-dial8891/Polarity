@@ -42,7 +42,7 @@ use std::path::Path;
 // 	stream.write(&[1]).await;
 // }	
 
-pub fn play(path: &str, sink_guarded: Arc<Mutex<Sink>>)
+pub fn play(path: &str, sink: Arc<Sink>)
 {
 	let mut tui_address = options::getTuiAddress();
 	tui_address.extend([":9000"]);
@@ -56,7 +56,6 @@ pub fn play(path: &str, sink_guarded: Arc<Mutex<Sink>>)
 		let file = File::open(path_s).unwrap();
 		// Decode that sound file into a source
 		let source = Decoder::try_from(file).unwrap();
-		let sink = sink_guarded.lock().unwrap();
 		sink.append(source);
 		// while !sink.empty() {
 		// 	sleep(Duration::from_secs(1));
@@ -71,7 +70,6 @@ pub fn play(path: &str, sink_guarded: Arc<Mutex<Sink>>)
 		// let handle = rodio::OutputStreamBuilder::open_default_stream()
 		// 		.expect("open default audio stream");
 		// let sink = rodio::Sink::connect_new(&handle.mixer());
-		let sink = sink_guarded.lock().unwrap();
 		sink.append(decoder);
 		sink.sleep_until_end();
 	}
